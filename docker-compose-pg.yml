@@ -1,0 +1,72 @@
+
+services:
+  pg1:
+    build: .
+    image: patroni-postgres:16
+    container_name: pg1
+    hostname: pg1
+    restart: unless-stopped
+    environment:
+      PATRONI_NAME: pg1
+      PATRONI_SCOPE: postgres-ha
+      PATRONI_RESTAPI_CONNECT_ADDRESS: pg1:8008
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: pg1:5432
+      PATRONI_SUPERUSER_PASSWORD: ${POSTGRES_PASSWORD}
+      PATRONI_REPLICATION_PASSWORD: ${REPLICATION_PASSWORD}
+    ports:
+      - "127.0.0.1:5438:5432"
+    volumes:
+      - pg1-data:/var/lib/postgresql/data
+      - ./patroni.yml:/etc/patroni.yml:ro
+    networks:
+      - patroni-net
+
+  pg2:
+    image: patroni-postgres:16
+    container_name: pg2
+    hostname: pg2
+    restart: unless-stopped
+    environment:
+      PATRONI_NAME: pg2
+      PATRONI_SCOPE: postgres-ha
+      PATRONI_RESTAPI_CONNECT_ADDRESS: pg2:8008
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: pg2:5432
+      PATRONI_SUPERUSER_PASSWORD: ${POSTGRES_PASSWORD}
+      PATRONI_REPLICATION_PASSWORD: ${REPLICATION_PASSWORD}
+    ports:
+      - "127.0.0.1:5439:5432"
+    volumes:
+      - pg2-data:/var/lib/postgresql/data
+      - ./patroni.yml:/etc/patroni.yml:ro
+    networks:
+      - patroni-net
+
+  pg3:
+    image: patroni-postgres:16
+    container_name: pg3
+    hostname: pg3
+    restart: unless-stopped
+    environment:
+      PATRONI_NAME: pg3
+      PATRONI_SCOPE: postgres-ha
+      PATRONI_RESTAPI_CONNECT_ADDRESS: pg3:8008
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: pg3:5432
+      PATRONI_SUPERUSER_PASSWORD: ${POSTGRES_PASSWORD}
+      PATRONI_REPLICATION_PASSWORD: ${REPLICATION_PASSWORD}
+    ports:
+      - "127.0.0.1:5440:5432"
+    volumes:
+      - pg3-data:/var/lib/postgresql/data
+      - ./patroni.yml:/etc/patroni.yml:ro
+    networks:
+      - patroni-net
+
+volumes:
+  pg1-data:
+  pg2-data:
+  pg3-data:
+
+networks:
+  patroni-net:
+    external: true
+
